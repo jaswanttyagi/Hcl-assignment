@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import Login from './components/Login'
 import Signup from './components/Signup'
+const API_BASE = 'https://guvi-live-polling-api.onrender.com'
 
 const App = () => {
   const [polls, setPolls] = useState([])
@@ -47,28 +48,28 @@ const App = () => {
   }, [])
 
   // get all polls
-  useEffect(() => {
-    const fetchPolls = async () => {
-      try {
-        const res = await fetch('http://localhost:8080/api/polls')
-        const data = await res.json()
+useEffect(() => {
+  const fetchPolls = async () => {
+    try {
+      const res = await fetch(`${API_BASE}/api/polls`)
+      const data = await res.json()
 
-        if (!res.ok) throw new Error('Could not load polls')
+      if (!res.ok) throw new Error('Could not load polls')
 
-        setPolls(data.polls)
-      } catch (e) {
-        setErr(e.message)
-      } finally {
-        setLoading(false)
-      }
+      setPolls(data.polls || [])
+    } catch (e) {
+      setErr(e.message)
+    } finally {
+      setLoading(false)
     }
+  }
 
-    fetchPolls()
-  }, [])
+  fetchPolls()
+}, [])
 
   // live updates
   useEffect(() => {
-    const ws = new WebSocket('ws://localhost:8080/ws')
+    const ws = new WebSocket('wss://guvi-live-polling-api.onrender.com/ws')
 
     ws.onmessage = (e) => {
       const msg = JSON.parse(e.data)
@@ -92,7 +93,7 @@ const App = () => {
       setErr('')
 
       const res = await fetch(
-        `http://localhost:8080/api/polls/${pollId}/vote`,
+        `${API_BASE}/api/polls/${pollId}/vote`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -141,7 +142,7 @@ const App = () => {
       setCreating(true)
       setErr('')
 
-      const res = await fetch('http://localhost:8080/api/polls', {
+      const res = await fetch(`${API_BASE}/api/polls`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -159,7 +160,7 @@ const App = () => {
         throw new Error(data.error || 'Could not create poll')
       }
 
-      const listRes = await fetch('http://localhost:8080/api/polls')
+      const listRes = await fetch(`${API_BASE}/api/polls`)
       const listData = await listRes.json()
 
       if (!listRes.ok) {
