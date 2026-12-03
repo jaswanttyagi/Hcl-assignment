@@ -19,17 +19,17 @@ import { useState } from 'react'
             setError('')
             setSuccess('')
 
-            const res = await fetch('http://localhost:8080/api/auth/signup' , {
+            const res = await fetch('https://guvi-live-polling-api.onrender.com/api/auth/signup', {
                 method : 'POST',
                 headers : {
-                    'content-Type' : 'application/json'
+                    'Content-Type' : 'application/json'
                 },
                 body: JSON.stringify({ name, email, password })
             })
             const data = await res.json()
 
             if(!res.ok){
-                throw new Error(data.Error || 'signup failed')
+                throw new Error(data.error || 'signup failed')
             }
              setSuccess('account created successfully Please login.')
              setName('')
