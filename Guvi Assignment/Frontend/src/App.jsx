@@ -58,10 +58,7 @@ useEffect(() => {
 
       if (!res.ok) throw new Error('Could not load polls')
 
-      setPolls([
-      data.poll,
-      ...(listData.polls || []).filter(p => p.id !== data.poll.id)
-])
+      setPolls(data.polls || [])
     } catch (e) {
       setErr(e.message)
     } finally {
@@ -187,7 +184,10 @@ ws.onmessage = (e) => {
         throw new Error('Poll created, but could not reload polls')
       }
 
-      setPolls(listData.polls || [])
+      setPolls([
+      data.poll,
+      ...(listData.polls || []).filter(p => p.id !== data.poll.id)
+])
 
       setQuestion('')
       setOptions(['', '', ''])
