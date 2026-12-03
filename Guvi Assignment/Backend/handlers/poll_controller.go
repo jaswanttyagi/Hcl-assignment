@@ -37,9 +37,8 @@ func getPollCollection() *mongo.Collection {
 
 // createPollHandler handles the creation of a new poll
 
-func CreatePoll(c *gin.Context) {
-	// exepected data
 
+func CreatePoll(c *gin.Context) {
 	var request struct {
 		Question string   `json:"question"`
 		Options  []string `json:"options"`
@@ -50,7 +49,6 @@ func CreatePoll(c *gin.Context) {
 		return
 	}
 
-	// Reomove Unneccessary spaces from the question and options
 	request.Question = strings.TrimSpace(request.Question)
 
 	if request.Question == "" {
@@ -58,7 +56,6 @@ func CreatePoll(c *gin.Context) {
 		return
 	}
 
-	// we need to ensure poll have atleast 2 options
 	if len(request.Options) < 2 {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Poll must have at least 2 options"})
 		return
@@ -67,14 +64,12 @@ func CreatePoll(c *gin.Context) {
 	options := make([]PollOption, 0, len(request.Options))
 
 	for _, optionText := range request.Options {
-		// Remove unnecessary spaces from the option text
-
 		optionText = strings.TrimSpace(optionText)
+
 		if optionText == "" {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Option text cannot be empty"})
 			return
 		}
-		// generate id
 
 		options = append(options, PollOption{
 			ID:    bson.NewObjectID().Hex(),
@@ -90,7 +85,6 @@ func CreatePoll(c *gin.Context) {
 		CreatedAt: time.Now(),
 	}
 
-	// timeout
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
@@ -99,9 +93,38 @@ func CreatePoll(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create poll"})
 		return
 	}
-	c.JSON(http.StatusCreated, gin.H{"message": "Poll created successfully"})
+
+	// Invalidate cached poll list
 	invalidatePollCache(ctx)
+
+	// Publish new poll event to Redis
+	message, err := json.Marshal(gin.H{
+		"type": "poll_created",
+		"poll": poll,
+	})
+
+	if err != nil {
+		log.Printf("Failed to marshal poll creation event: %v", err)
+	} else {
+		publishErr := database.RedisClient.Publish(
+			ctx,
+			"poll_updates",
+			message,
+		).Err()
+
+		if publishErr != nil {
+			log.Printf("Redis poll creation publish failed: %v", publishErr)
+		} else {
+			log.Println("New poll event published to Redis")
+		}
+	}
+
+	c.JSON(http.StatusCreated, gin.H{
+		"message": "Poll created successfully",
+		"poll":    poll,
+	})
 }
+
 
 // deleting the invalid cache list from redis
 
