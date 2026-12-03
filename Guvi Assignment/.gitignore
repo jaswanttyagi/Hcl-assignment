@@ -1,0 +1,16 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+Frontend/node_modules/
+
+# Build files
+Frontend/build/
+Frontend/dist/
+
+# Go binaries
+*.exe
+*.out
