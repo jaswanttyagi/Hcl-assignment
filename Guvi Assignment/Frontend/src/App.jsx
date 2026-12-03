@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import Login from './components/Login'
 import Signup from './components/Signup'
-const API_BASE = 'https://guvi-live-polling-api.onrender.com'
+const API_BASE = process.env.REACT_APP_API_URL
 
 const App = () => {
   const [polls, setPolls] = useState([])
