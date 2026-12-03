@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react'
 import Login from './components/Login'
 import Signup from './components/Signup'
 const API_BASE = process.env.REACT_APP_API_URL
+const WS_BASE = API_BASE.replace(/^http/, 'ws')
+
 
 const App = () => {
   const [polls, setPolls] = useState([])
@@ -56,7 +58,10 @@ useEffect(() => {
 
       if (!res.ok) throw new Error('Could not load polls')
 
-      setPolls(data.polls || [])
+      setPolls([
+      data.poll,
+      ...(listData.polls || []).filter(p => p.id !== data.poll.id)
+])
     } catch (e) {
       setErr(e.message)
     } finally {
@@ -69,17 +74,32 @@ useEffect(() => {
 
   // live updates
   useEffect(() => {
-    const ws = new WebSocket('wss://guvi-live-polling-api.onrender.com/ws')
+    const ws = new WebSocket(`${WS_BASE}/ws`)
+   
+ws.onmessage = (e) => {
+    try {
+        const msg = JSON.parse(e.data);
 
-    ws.onmessage = (e) => {
-      const msg = JSON.parse(e.data)
+        if (msg.type === 'vote_update') {
+            setPolls(old =>
+                old.map(p =>
+                    p.id === msg.poll.id ? msg.poll : p
+                )
+            );
+        }
 
-      if (msg.type === 'vote_update') {
-        setPolls(old =>
-          old.map(p => p.id === msg.poll.id ? msg.poll : p)
-        )
-      }
+        if (msg.type === 'poll_created') {
+            setPolls(old => [
+                msg.poll,
+                ...old.filter(p => p.id !== msg.poll.id)
+            ]);
+        }
+
+    } catch (error) {
+        console.error('WebSocket message error:', error);
     }
+};
+
 
     ws.onerror = () => console.log('WebSocket error')
 
