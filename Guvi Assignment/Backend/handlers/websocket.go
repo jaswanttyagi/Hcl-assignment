@@ -11,12 +11,14 @@ import (
 	"guvi-backend/database"
 )
 
+
 var upgrader = websocket.Upgrader{
     CheckOrigin: func(r *http.Request) bool {
         origin := r.Header.Get("Origin")
 
         allowedOrigins := map[string]bool{
             "http://localhost:3000": true,
+            "https://hcl-assignment-frontend-ejxv.vercel.app": true,
             "https://hcl-assignment-frontend-5d9w.vercel.app": true,
         }
 
