@@ -46,14 +46,21 @@ func main() {
 	}
 
 	router := gin.Default()
-	// Allow requests from React frontend running on localhost:3000
+	// Allow requests from React frontend running on frontend url
 	router.Use(cors.New(cors.Config{
-    AllowOrigins: []string{"http://localhost:3000"},
-    AllowMethods: []string{"GET", "POST", "DELETE", "OPTIONS"},
-
-    AllowHeaders: []string{"Origin", "Content-Type", "Authorization"},
+    AllowOrigins: []string{
+        "http://localhost:3000",
+        "https://hcl-assignment-frontend-5d9w.vercel.app",
+    },
+    AllowMethods: []string{
+        "GET", "POST", "PUT", "DELETE", "OPTIONS",
+    },
+    AllowHeaders: []string{
+        "Origin",
+        "Content-Type",
+        "Authorization",
+    },
 }))
-
 	pollRoutes := router.Group("/api/polls")
 
 	//poll routes
