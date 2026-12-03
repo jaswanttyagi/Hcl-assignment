@@ -12,9 +12,16 @@ import (
 )
 
 var upgrader = websocket.Upgrader{
-	CheckOrigin: func(r *http.Request) bool {
-		return true
-	},
+    CheckOrigin: func(r *http.Request) bool {
+        origin := r.Header.Get("Origin")
+
+        allowedOrigins := map[string]bool{
+            "http://localhost:3000": true,
+            "https://hcl-assignment-frontend-5d9w.vercel.app": true,
+        }
+
+        return allowedOrigins[origin]
+    },
 }
 
 var pollHub = Hub{
