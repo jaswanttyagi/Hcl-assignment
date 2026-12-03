@@ -15,7 +15,7 @@ import React, { useState } from 'react'
             setLoading(true)
             setError('')
 
-            const res = await fetch('http://localhost:8080/api/auth/login', {
+            const res = await fetch('https://guvi-live-polling-api.onrender.com/api/auth/login', {
                 method : 'POST',
                 headers : {
                 'Content-Type': 'application/json'    
