@@ -51,6 +51,7 @@ func main() {
     AllowOrigins: []string{
         "http://localhost:3000",
         "https://hcl-assignment-frontend-5d9w.vercel.app",
+        "https://hcl-assignment-frontend-ejxv.vercel.app",
     },
     AllowMethods: []string{
         "GET", "POST", "PUT", "DELETE", "OPTIONS",
