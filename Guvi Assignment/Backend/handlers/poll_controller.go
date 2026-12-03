@@ -324,12 +324,7 @@ if err != nil {
     }
 }
 
-	if err != nil {
-		log.Printf("Failed to marshal vote update: %v", err)
-	} else {
-		// Send updated poll to all connected WebSocket clients
-		pollHub.broadcast(message)
-	}
+	
 	invalidatePollCache(ctx)
 
 	c.JSON(http.StatusOK, gin.H{"message": "Vote recorded successfully",
