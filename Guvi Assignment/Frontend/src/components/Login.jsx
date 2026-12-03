@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-
+const API_BASE = process.env.REACT_APP_API_URL
 
  const Login = ({onLogin , onSwitchSignup}) => {
 
@@ -15,7 +15,7 @@ import React, { useState } from 'react'
             setLoading(true)
             setError('')
 
-            const res = await fetch('https://guvi-live-polling-api.onrender.com/api/auth/login', {
+            const res = await fetch(`${API_BASE}/api/auth/login`, {
                 method : 'POST',
                 headers : {
                 'Content-Type': 'application/json'    
